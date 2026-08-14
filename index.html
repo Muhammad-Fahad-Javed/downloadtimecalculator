@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Download Time Calculator – Calculate File Download Time</title>
+  <meta name="description" content="Calculate download time instantly using file size and internet speed. Supports KB, MB, GB, TB, Mbps, MB/s and Gbps for accurate download time estimates.">
+  <link rel="canonical" href="https://YOUR-DOMAIN.com/download-time-calculator">
+  <meta property="og:title" content="Download Time Calculator – Calculate File Download Time">
+  <meta property="og:description" content="Calculate download time instantly using file size and internet speed. Supports KB, MB, GB, TB, Mbps, MB/s and Gbps for accurate download time estimates.">
+  <meta name="theme-color" content="#F5F5F3">
+  
+  <style>
+    /* ===== RESET ===== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ===== BASE ===== */
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background: #F5F5F3;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", ui-sans-serif, system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 30%, #FAFAF8 0%, #F0EFEC 100%);
+      z-index: 0;
+      animation: ambientPulse 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientPulse {
+      0% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.02); }
+      100% { opacity: 0.7; transform: scale(0.98); }
+    }
+
+    /* ===== CONTAINER ===== */
+    .app {
+      width: 100%;
+      max-width: 740px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      max-height: 820px;
+      overflow: hidden;
+    }
+
+    /* ==========================================================
+       HEADING / HERO
+       ========================================================== */
+    .heading-wrapper {
+      margin-bottom: 1.25rem;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(20px) scale(0.97);
+      filter: blur(6px);
+      animation: headingIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      flex-shrink: 0;
+      width: 100%;
+    }
+
+    @keyframes headingIn {
+      0% { opacity: 0; transform: translateY(20px) scale(0.97); filter: blur(6px); }
+      60% { opacity: 1; transform: translateY(-2px) scale(1.003); filter: blur(0); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    .heading {
+      font-size: clamp(2.2rem, 6vw, 4.2rem);
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      line-height: 0.92;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", ui-sans-serif, system-ui, sans-serif;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+      gap: 0.05rem 0.25rem;
+      width: 100%;
+    }
+
+    .heading .download-word {
+      display: inline-block;
+      background: linear-gradient(135deg, #111111 0%, #444444 45%, #666666 70%, #444444 100%);
+      background-size: 250% 250%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: downloadShimmer 5s ease-in-out infinite alternate;
+    }
+
+    @keyframes downloadShimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    .heading .time-word {
+      background: linear-gradient(135deg, #B8860B 0%, #D4A050 35%, #E8C86A 60%, #D4A050 80%, #B8860B 100%);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: timeGradient 5s ease-in-out infinite alternate, floatWord 4s ease-in-out infinite 0.3s;
+      display: inline-block;
+      position: relative;
+    }
+
+    @keyframes timeGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes floatWord {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .heading .time-word::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(184, 134, 11, 0.2), transparent 70%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: blur(20px);
+      opacity: 0.35;
+      z-index: -1;
+      animation: timeGlow 3s ease-in-out infinite alternate;
+      transform: scale(1.06);
+    }
+
+    @keyframes timeGlow {
+      0% { opacity: 0.15; filter: blur(14px); transform: scale(1.02); }
+      100% { opacity: 0.5; filter: blur(26px); transform: scale(1.09); }
+    }
+
+    .heading .name-gradient {
+      background: linear-gradient(135deg, #111111 0%, #333333 35%, #555555 65%, #111111 100%);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientShift 7s ease-in-out infinite alternate, floatWord 4s ease-in-out infinite 0.6s;
+      display: inline-block;
+      position: relative;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .heading .name-gradient::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(17, 17, 17, 0.12), rgba(68, 68, 68, 0.04));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: blur(12px);
+      opacity: 0.2;
+      z-index: -1;
+      animation: glowPulse 3.5s ease-in-out infinite alternate;
+      transform: scale(1.03);
+    }
+
+    @keyframes glowPulse {
+      0% { opacity: 0.1; filter: blur(10px); transform: scale(1.01); }
+      100% { opacity: 0.3; filter: blur(16px); transform: scale(1.04); }
+    }
+
+    .heading-accent-wrap {
+      margin: 0.2rem auto 0;
+      height: 2.5px;
+      overflow: visible;
+      opacity: 0;
+      animation: accentFade 0.5s ease 0.6s forwards;
+      position: relative;
+      width: 70px;
+    }
+
+    @keyframes accentFade {
+      to { opacity: 1; }
+    }
+
+    .heading-accent {
+      display: block;
+      width: 0;
+      height: 2.5px;
+      border-radius: 4px;
+      animation: accentGrow 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards;
+      position: relative;
+      background: linear-gradient(90deg, #B8860B, #D4A050, #E8C86A, #D4A050, #B8860B);
+      background-size: 200% 100%;
+    }
+
+    @keyframes accentGrow {
+      0% { width: 0; opacity: 0; }
+      100% { width: 70px; opacity: 1; }
+    }
+
+    .heading-accent::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+      animation: accentSweep 3s ease-in-out infinite 1.5s;
+      border-radius: 4px;
+    }
+
+    @keyframes accentSweep {
+      0% { transform: translateX(-100%); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateX(100%); opacity: 0; }
+    }
+
+    .heading-accent-wrap::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 70px;
+      height: 12px;
+      background: radial-gradient(ellipse at center, rgba(184, 134, 11, 0.08), transparent 70%);
+      filter: blur(6px);
+      opacity: 0;
+      animation: accentPulse 2.5s ease-in-out infinite 1.5s;
+    }
+
+    @keyframes accentPulse {
+      0% { opacity: 0; transform: translateX(-50%) scaleX(0.6); }
+      50% { opacity: 1; transform: translateX(-50%) scaleX(1); }
+      100% { opacity: 0; transform: translateX(-50%) scaleX(0.6); }
+    }
+
+    /* Hero tagline */
+    .hero-tagline {
+      margin: 0.5rem 0 0.2rem;
+      font-size: clamp(0.85rem, 1.8vw, 1.15rem);
+      font-weight: 450;
+      color: #2B2B2B;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+      max-width: 680px;
+      margin-left: auto;
+      margin-right: auto;
+      opacity: 0;
+      animation: headingIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+      text-wrap: pretty;
+    }
+
+    .hero-tagline strong {
+      font-weight: 600;
+      color: #111;
+    }
+
+    .hero-sub {
+      font-size: clamp(0.7rem, 1.2vw, 0.9rem);
+      color: #555;
+      margin-top: 0.2rem;
+      opacity: 0;
+      animation: headingIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+      letter-spacing: 0.01em;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .hero-sub span {
+      display: inline-block;
+      background: rgba(184, 134, 11, 0.06);
+      padding: 0.05rem 0.4rem;
+      border-radius: 20px;
+      font-weight: 500;
+      color: #2B2B2B;
+      margin: 0 0.1rem;
+    }
+
+    /* ==========================================================
+       CALCULATOR BODY
+       ========================================================== */
+    .calc-body {
+      width: 100%;
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      min-height: 0;
+    }
+
+    .calc-body::-webkit-scrollbar {
+      width: 3px;
+    }
+    .calc-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .calc-body::-webkit-scrollbar-thumb {
+      background: #DFDFDC;
+      border-radius: 4px;
+    }
+
+    /* ==========================================================
+       FILE SIZE SECTION
+       ========================================================== */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #6B6B6B;
+    }
+
+    .section-hint {
+      font-size: 0.55rem;
+      color: #9A9A96;
+      letter-spacing: 0.3px;
+    }
+
+    .file-size-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================
+       FILE ROW - SORTING READY
+       ========================================================== */
+    .file-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      animation: rowIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 0.2rem 0.2rem 0.2rem 0.8rem;
+      border: 1.5px solid #EEEAE4;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.3s ease;
+      cursor: grab;
+    }
+
+    .file-row:focus-within {
+      border-color: #111111;
+      box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.04);
+    }
+
+    .file-row:hover {
+      border-color: #D5D0C8;
+    }
+
+    .file-row.sorting {
+      transition: none;
+    }
+
+    .file-row.dragging {
+      opacity: 0.4;
+      transform: scale(0.95);
+    }
+
+    .file-row.drag-over {
+      border-color: #B8860B;
+      box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.1);
+      transform: scale(1.01);
+    }
+
+    @keyframes rowIn {
+      0% { opacity: 0; transform: translateY(-10px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes rowOut {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.95); }
+    }
+
+    .file-row .drag-handle {
+      cursor: grab;
+      color: #C0BBB4;
+      font-size: 0.8rem;
+      user-select: none;
+      opacity: 0.3;
+      transition: opacity 0.2s ease;
+      line-height: 1;
+      padding: 0 2px;
+      letter-spacing: -1px;
+    }
+
+    .file-row:hover .drag-handle {
+      opacity: 0.7;
+    }
+
+    .file-row .row-index {
+      font-size: 0.6rem;
+      color: #9A9A96;
+      font-weight: 500;
+      min-width: 18px;
+      text-align: center;
+      user-select: none;
+      opacity: 0.4;
+    }
+
+    .file-row input[type="number"] {
+      flex: 1;
+      height: 44px;
+      padding: 0 0.2rem 0 0.4rem;
+      background: transparent;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #111111;
+      font-family: inherit;
+      outline: none;
+      min-width: 0;
+      -moz-appearance: textfield;
+    }
+
+    .file-row input[type="number"]::-webkit-outer-spin-button,
+    .file-row input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .file-row input[type="number"]:focus {
+      outline: none;
+    }
+
+    .file-row input[type="number"].error {
+      color: #C93434;
+    }
+
+    .file-row select {
+      height: 38px;
+      padding: 0 1.6rem 0 0.6rem;
+      background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236B6B6B'/%3E%3C/svg%3E") no-repeat right 0.6rem center;
+      background-size: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #111111;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      outline: none;
+      appearance: none;
+      min-width: 60px;
+      background-color: rgba(0, 0, 0, 0.02);
+      border-radius: 8px;
+    }
+
+    .file-row select:hover {
+      background-color: rgba(0, 0, 0, 0.04);
+    }
+
+    .file-row select:focus {
+      background-color: rgba(0, 0, 0, 0.04);
+    }
+
+    .file-row .remove-btn {
+      width: 38px;
+      height: 38px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: #B0ABA4;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: inherit;
+      opacity: 0.4;
+    }
+
+    .file-row .remove-btn:hover {
+      background: rgba(201, 52, 52, 0.06);
+      color: #C93434;
+      opacity: 1;
+    }
+
+    .file-row .remove-btn:active {
+      transform: scale(0.92);
+    }
+
+    .file-row .remove-btn.hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* ===== ADD ROW BUTTON ===== */
+    .add-row-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: transparent;
+      border: 1.5px dashed #DFDFDC;
+      border-radius: 12px;
+      padding: 0.5rem 1.2rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #6B6B6B;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      flex-shrink: 0;
+      align-self: flex-start;
+    }
+
+    .add-row-btn:hover {
+      border-color: #111111;
+      color: #111111;
+      background: rgba(17, 17, 17, 0.02);
+    }
+
+    .add-row-btn:active {
+      transform: scale(0.96);
+    }
+
+    .add-row-btn .icon {
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    /* ==========================================================
+       TOTAL DISPLAY
+       ========================================================== */
+    .total-display {
+      background: linear-gradient(135deg, #FFFFFF, #FAFAF8);
+      border: 1.5px solid #EEEAE4;
+      border-radius: 14px;
+      padding: 0.6rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.3rem 0.8rem;
+      flex-shrink: 0;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .total-display.has-value {
+      border-color: #111111;
+      box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.03);
+    }
+
+    .total-display .label {
+      font-size: 0.6rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #6B6B6B;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .total-display .label .dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: #22C55E;
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .total-display.has-value .label .dot {
+      opacity: 1;
+      animation: dotPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .total-display .value {
+      font-size: 1rem;
+      font-weight: 650;
+      color: #111111;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .total-display .value .unit {
+      font-weight: 400;
+      color: #6B6B6B;
+      margin-left: 0.2rem;
+    }
+
+    .total-display .value.empty {
+      color: #9A9A96;
+      font-weight: 400;
+    }
+
+    /* ==========================================================
+       UNIT ORDER INDICATOR
+       ========================================================== */
+    .unit-order-hint {
+      font-size: 0.5rem;
+      color: #B0ABA4;
+      text-align: center;
+      letter-spacing: 0.5px;
+      padding: 0.1rem 0;
+      opacity: 0.6;
+      flex-shrink: 0;
+    }
+
+    .unit-order-hint span {
+      display: inline-block;
+      margin: 0 0.2rem;
+    }
+
+    /* ==========================================================
+       DOWNLOAD SPEED
+       ========================================================== */
+    .speed-group {
+      flex-shrink: 0;
+    }
+
+    .speed-group .section-label {
+      margin-bottom: 0.25rem;
+    }
+
+    .speed-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: stretch;
+    }
+
+    .speed-row input[type="number"] {
+      flex: 1;
+      height: 48px;
+      padding: 0 1rem;
+      background: #FFFFFF;
+      border: 1.5px solid #EEEAE4;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #111111;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      outline: none;
+      min-width: 0;
+      -moz-appearance: textfield;
+    }
+
+    .speed-row input[type="number"]::-webkit-outer-spin-button,
+    .speed-row input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .speed-row input[type="number"]:focus {
+      border-color: #111111;
+      box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.04);
+    }
+
+    .speed-row input[type="number"]:hover {
+      border-color: #D5D0C8;
+    }
+
+    .speed-row input[type="number"].error {
+      border-color: #C93434;
+      box-shadow: 0 0 0 3px rgba(201, 52, 52, 0.06);
+    }
+
+    .speed-row select {
+      height: 48px;
+      padding: 0 1.8rem 0 0.8rem;
+      background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236B6B6B'/%3E%3C/svg%3E") no-repeat right 0.8rem center;
+      background-size: 10px;
+      border: 1.5px solid #EEEAE4;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #111111;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      outline: none;
+      appearance: none;
+      min-width: 70px;
+    }
+
+    .speed-row select:focus {
+      border-color: #111111;
+      box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.04);
+    }
+
+    .speed-row select:hover {
+      border-color: #D5D0C8;
+    }
+
+    .speed-error {
+      font-size: 0.6rem;
+      color: #C93434;
+      min-height: 0.8rem;
+      margin-top: 0.1rem;
+      opacity: 0;
+      transform: translateY(-3px);
+      transition: all 0.25s ease;
+    }
+
+    .speed-error.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================
+       CALCULATE BUTTON
+       ========================================================== */
+    .btn-calculate {
+      width: 100%;
+      height: 52px;
+      background: #111111;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 650;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      flex-shrink: 0;
+    }
+
+    .btn-calculate .shortcut {
+      font-weight: 400;
+      font-size: 0.6rem;
+      opacity: 0.4;
+      margin-left: 0.3rem;
+      letter-spacing: 0;
+    }
+
+    .btn-calculate::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .btn-calculate:hover::before {
+      opacity: 1;
+    }
+
+    .btn-calculate:hover {
+      background: #1A1A1A;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-calculate:active {
+      transform: scale(0.97) translateY(0);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      transition-duration: 0.08s;
+    }
+
+    .btn-calculate:focus-visible {
+      outline: 3px solid #111111;
+      outline-offset: 3px;
+    }
+
+    .btn-calculate::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.7s ease;
+    }
+
+    .btn-calculate:hover::after {
+      transform: translateX(100%);
+    }
+
+    /* ==========================================================
+       RESULT DISPLAY
+       ========================================================== */
+    .result-display {
+      width: 100%;
+      padding: 1.1rem 1.25rem;
+      background: linear-gradient(135deg, #FFFFFF, #FAFAF8);
+      border: 1.5px solid #EEEAE4;
+      border-radius: 16px;
+      text-align: center;
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-display::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #B8860B, #D4A050, #B8860B, transparent);
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .result-display.visible::before {
+      opacity: 1;
+      animation: resultGlowLine 3s ease-in-out infinite;
+    }
+
+    @keyframes resultGlowLine {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .result-display.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      border-color: #111111;
+      box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.03), 0 4px 20px rgba(0, 0, 0, 0.02);
+    }
+
+    .result-display .result-label {
+      font-size: 0.55rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #6B6B6B;
+      margin-bottom: 0.1rem;
+    }
+
+    .result-display .result-value {
+      font-size: clamp(1.8rem, 4vw, 3.2rem);
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      color: #111111;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(135deg, #111111 40%, #444444 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .result-display .result-value .unit {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: #6B6B6B;
+      -webkit-text-fill-color: #6B6B6B;
+      margin-left: 0.2rem;
+    }
+
+    .result-display .result-detail {
+      font-size: 0.7rem;
+      color: #6B6B6B;
+      margin-top: 0.05rem;
+      opacity: 0.7;
+    }
+
+    .result-display .result-meta {
+      font-size: 0.65rem;
+      color: #6B6B6B;
+      margin-top: 0.1rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0.6;
+    }
+
+    /* ==========================================================
+       PRESET CHIPS
+       ========================================================== */
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-top: 0.1rem;
+      flex-shrink: 0;
+    }
+
+    .preset-chip {
+      background: #FFFFFF;
+      border: 1.5px solid #EEEAE4;
+      border-radius: 20px;
+      padding: 0.15rem 0.6rem;
+      font-size: 0.6rem;
+      font-weight: 500;
+      color: #6B6B6B;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .preset-chip:hover {
+      border-color: #111111;
+      color: #111111;
+      background: #FAFAF8;
+      transform: translateY(-1px);
+    }
+
+    .preset-chip:active {
+      transform: scale(0.94);
+    }
+
+    /* ==========================================================
+       RESPONSIVE
+       ========================================================== */
+    @media (min-width: 1024px) {
+      body { padding: 2rem 3rem; }
+      .app { max-width: 740px; max-height: 840px; }
+      .heading-wrapper { margin-bottom: 1.5rem; }
+      .heading { font-size: clamp(3rem, 5vw, 4.6rem); }
+      .file-row input[type="number"] { height: 48px; font-size: 1rem; }
+      .file-row select { height: 42px; font-size: 0.8rem; min-width: 65px; }
+      .file-row .remove-btn { width: 42px; height: 42px; }
+      .speed-row input[type="number"] { height: 52px; font-size: 1.05rem; }
+      .speed-row select { height: 52px; font-size: 0.85rem; min-width: 75px; }
+      .btn-calculate { height: 56px; font-size: 1.05rem; }
+      .result-display .result-value { font-size: clamp(2.2rem, 4vw, 3.6rem); }
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 1rem; }
+      .app { max-height: 100vh; }
+      .heading-wrapper { margin-bottom: 0.75rem; }
+      .heading { font-size: clamp(1.8rem, 5vw, 2.8rem); gap: 0.05rem 0.15rem; }
+      .heading-accent-wrap { width: 55px; }
+      .heading-accent-wrap::after { width: 55px; }
+      .file-row { padding: 0.1rem 0.1rem 0.1rem 0.5rem; border-radius: 10px; }
+      .file-row input[type="number"] { height: 40px; font-size: 0.9rem; }
+      .file-row select { height: 34px; font-size: 0.7rem; min-width: 50px; padding: 0 1.3rem 0 0.5rem; }
+      .file-row .remove-btn { width: 34px; height: 34px; font-size: 0.9rem; }
+      .file-row .row-index { font-size: 0.5rem; min-width: 14px; }
+      .speed-row input[type="number"] { height: 44px; font-size: 0.9rem; padding: 0 0.8rem; }
+      .speed-row select { height: 44px; font-size: 0.75rem; min-width: 60px; padding: 0 1.3rem 0 0.6rem; }
+      .btn-calculate { height: 48px; font-size: 0.9rem; }
+      .result-display { min-height: 65px; padding: 0.75rem 1rem; border-radius: 12px; }
+      .result-display .result-value { font-size: clamp(1.6rem, 4vw, 2.4rem); }
+      .total-display { padding: 0.4rem 0.8rem; border-radius: 10px; }
+      .total-display .value { font-size: 0.9rem; }
+      .add-row-btn { font-size: 0.7rem; padding: 0.4rem 0.9rem; }
+      .calc-body { gap: 0.6rem; }
+      .preset-chip { font-size: 0.55rem; padding: 0.1rem 0.5rem; }
+    }
+
+    @media (max-width: 420px) {
+      body { padding: 0.6rem; }
+      .heading { font-size: clamp(1.4rem, 4.5vw, 1.8rem); gap: 0.05rem 0.1rem; }
+      .heading-wrapper { margin-bottom: 0.5rem; }
+      .heading-accent-wrap { margin-top: 0.1rem; height: 2px; width: 45px; }
+      .heading-accent-wrap::after { width: 45px; height: 10px; bottom: -4px; }
+      .file-row { padding: 0.1rem 0.1rem 0.1rem 0.4rem; border-radius: 8px; }
+      .file-row input[type="number"] { height: 36px; font-size: 0.8rem; padding: 0 0.1rem 0 0.3rem; }
+      .file-row select { height: 30px; font-size: 0.6rem; min-width: 44px; padding: 0 1.1rem 0 0.4rem; }
+      .file-row .remove-btn { width: 30px; height: 30px; font-size: 0.8rem; border-radius: 6px; }
+      .file-row .row-index { font-size: 0.45rem; min-width: 12px; }
+      .speed-row input[type="number"] { height: 38px; font-size: 0.85rem; padding: 0 0.6rem; border-radius: 10px; }
+      .speed-row select { height: 38px; font-size: 0.7rem; min-width: 50px; padding: 0 1.1rem 0 0.4rem; border-radius: 10px; }
+      .btn-calculate { height: 44px; font-size: 0.85rem; border-radius: 12px; }
+      .btn-calculate .shortcut { display: none; }
+      .result-display { min-height: 55px; padding: 0.5rem 0.75rem; border-radius: 10px; }
+      .result-display .result-value { font-size: clamp(1.3rem, 4vw, 1.7rem); }
+      .result-display .result-value .unit { font-size: 0.7rem; }
+      .result-display .result-label { font-size: 0.5rem; }
+      .result-display .result-detail { font-size: 0.6rem; }
+      .result-display .result-meta { font-size: 0.55rem; gap: 0.5rem; }
+      .total-display { padding: 0.25rem 0.6rem; border-radius: 8px; }
+      .total-display .value { font-size: 0.8rem; }
+      .total-display .label { font-size: 0.5rem; }
+      .add-row-btn { font-size: 0.6rem; padding: 0.25rem 0.6rem; border-radius: 8px; }
+      .calc-body { gap: 0.4rem; }
+      .preset-chip { font-size: 0.5rem; padding: 0.08rem 0.4rem; }
+      .unit-order-hint { font-size: 0.4rem; }
+    }
+
+    /* ==========================================================
+       REDUCED MOTION
+       ========================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+      body::before { animation: none; }
+      .heading-wrapper { animation: none; opacity: 1; transform: none; filter: none; }
+      .heading .download-word { animation: none; }
+      .heading .time-word { animation: none; }
+      .heading .name-gradient { animation: none; }
+      .heading .time-word::after { animation: none; }
+      .heading .name-gradient::after { animation: none; }
+      .heading-accent { animation: none; width: 70px; opacity: 1; }
+      .heading-accent-wrap { animation: none; opacity: 1; }
+      .heading-accent::after { animation: none; }
+      .heading-accent-wrap::after { animation: none; }
+      .btn-calculate::after { display: none; }
+      .result-display { transition: opacity 0.1s ease, transform 0.1s ease; }
+      .result-display::before { animation: none; }
+      .result-display.visible::before { animation: none; }
+      .file-row { animation: none; }
+      .total-display.has-value .label .dot { animation: none; }
+    }
+
+    /* ===== UTILITY ===== */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== HEADING / HERO ===== -->
+  <div class="heading-wrapper">
+    <h1 class="heading">
+      <span class="download-word">Download</span>
+      <span class="time-word" data-text="Time">Time</span>
+      <span class="name-gradient" data-text="Calculator">Calculator</span>
+    </h1>
+    <div class="heading-accent-wrap">
+      <span class="heading-accent"></span>
+    </div>
+    <!-- Hero tagline -->
+    <p class="hero-tagline">
+      <strong>Calculate exactly how long any file will take to download</strong> — enter one or multiple file sizes in <strong>KB, MB, GB, or TB</strong> and your internet speed in <strong>Mbps, MB/s, or Gbps</strong> to get a fast, accurate download time estimate instantly.
+    </p>
+    <p class="hero-sub">
+      <span>Combine TB + GB + MB + KB</span> &bull; <span>Mbps / MB/s / Gbps</span> &bull; <span>Realistic estimates</span>
+    </p>
+  </div>
+
+  <!-- ===== CALCULATOR BODY ===== -->
+  <div class="calc-body">
+
+    <!-- ===== FILE SIZE SECTION ===== -->
+    <div>
+      <div class="section-header">
+        <span class="section-label">File Size</span>
+        <span class="section-hint">auto-sorted by unit</span>
+      </div>
+
+      <!-- Unit order hint -->
+      <div class="unit-order-hint">
+        <span>PB</span> <span>→</span> <span>TB</span> <span>→</span> <span>GB</span> <span>→</span> <span>MB</span> <span>→</span> <span>KB</span> <span>→</span> <span>B</span>
+      </div>
+
+      <div class="file-size-rows" id="fileRowsContainer">
+        <div class="file-row" data-index="0" data-unit="GB">
+          <span class="drag-handle">⠿</span>
+          <span class="row-index">1</span>
+          <input type="number" class="file-value" value="1" min="0" step="0.001" placeholder="0">
+          <select class="file-unit">
+            <option value="B">B</option>
+            <option value="KB">KB</option>
+            <option value="MB">MB</option>
+            <option value="GB" selected>GB</option>
+            <option value="TB">TB</option>
+            <option value="PB">PB</option>
+          </select>
+          <button class="remove-btn hidden" aria-label="Remove row">×</button>
+        </div>
+      </div>
+      <button class="add-row-btn" id="addRowBtn">
+        <span class="icon">+</span> Add file size
+      </button>
+    </div>
+
+    <!-- ===== PRESET CHIPS ===== -->
+    <div class="preset-chips">
+      <button class="preset-chip" data-size="1" data-unit="GB">+1 GB</button>
+      <button class="preset-chip" data-size="5" data-unit="GB">+5 GB</button>
+      <button class="preset-chip" data-size="10" data-unit="GB">+10 GB</button>
+      <button class="preset-chip" data-size="50" data-unit="GB">+50 GB</button>
+      <button class="preset-chip" data-size="100" data-unit="GB">+100 GB</button>
+      <button class="preset-chip" data-size="1" data-unit="TB">+1 TB</button>
+      <button class="preset-chip" data-size="1" data-unit="PB">+1 PB</button>
+    </div>
+
+    <!-- ===== TOTAL DISPLAY ===== -->
+    <div class="total-display" id="totalDisplay">
+      <span class="label">
+        <span class="dot"></span>
+        Total file size
+      </span>
+      <span class="value empty" id="totalValue">—</span>
+    </div>
+
+    <!-- ===== DOWNLOAD SPEED ===== -->
+    <div class="speed-group">
+      <div class="section-label">Download Speed</div>
+      <div class="speed-row">
+        <input type="number" id="speedInput" value="100" min="0.001" step="1" placeholder="Enter speed">
+        <select id="speedUnit">
+          <option value="Kbps">Kbps</option>
+          <option value="Mbps" selected>Mbps</option>
+          <option value="Gbps">Gbps</option>
+          <option value="Tbps">Tbps</option>
+        </select>
+      </div>
+      <div class="speed-error" id="speedError"></div>
+    </div>
+
+    <!-- ===== CALCULATE BUTTON ===== -->
+    <button class="btn-calculate" id="calculateBtn">
+      Calculate Download Time
+      <span class="shortcut">⌘⏎</span>
+    </button>
+
+    <!-- ===== RESULT ===== -->
+    <div class="result-display" id="resultDisplay">
+      <span class="result-label">Estimated Download Time</span>
+      <span class="result-value" id="resultValue">—</span>
+      <div class="result-detail" id="resultDetail"></div>
+      <div class="result-meta" id="resultMeta"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  // =============================================================
+  //  UNIT CONVERSION ENGINE
+  // =============================================================
+
+  const UNIT_ORDER = ['PB', 'TB', 'GB', 'MB', 'KB', 'B'];
+  const UNIT_WEIGHT = { 'PB': 5, 'TB': 4, 'GB': 3, 'MB': 2, 'KB': 1, 'B': 0 };
+
+  function convertToBytes(value, unit) {
+    const multipliers = {
+      'B': 1,
+      'KB': 1000,
+      'MB': 1000 * 1000,
+      'GB': 1000 * 1000 * 1000,
+      'TB': 1000 * 1000 * 1000 * 1000,
+      'PB': 1000 * 1000 * 1000 * 1000 * 1000
+    };
+    return value * (multipliers[unit] || 1);
+  }
+
+  function convertSpeedToBps(value, unit) {
+    const multipliers = {
+      'Kbps': 1000,
+      'Mbps': 1000 * 1000,
+      'Gbps': 1000 * 1000 * 1000,
+      'Tbps': 1000 * 1000 * 1000 * 1000
+    };
+    return value * (multipliers[unit] || 1);
+  }
+
+  function formatBytes(bytes) {
+    if (bytes === 0) return '0 B';
+    if (bytes < 0 || !isFinite(bytes)) return '—';
+
+    const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+    const k = 1000;
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    const val = bytes / Math.pow(k, i);
+    const decimals = i > 0 ? 4 : 0;
+    return val.toFixed(decimals) + ' ' + units[i];
+  }
+
+  function formatTime(seconds) {
+    if (seconds < 0 || !isFinite(seconds) || seconds === Infinity) return '∞';
+    if (seconds < 1) {
+      const ms = Math.round(seconds * 1000);
+      return ms + ' ms';
+    }
+
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor((seconds % 86400) / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = Math.floor(seconds % 60);
+
+    const parts = [];
+    if (days > 0) parts.push(days + ' day' + (days > 1 ? 's' : ''));
+    if (hours > 0) parts.push(hours + ' hr');
+    if (minutes > 0) parts.push(minutes + ' min');
+    if (secs > 0 || parts.length === 0) parts.push(secs + ' sec');
+
+    return parts.join(' ');
+  }
+
+  // =============================================================
+  //  DOM REFS
+  // =============================================================
+
+  const container = document.getElementById('fileRowsContainer');
+  const addBtn = document.getElementById('addRowBtn');
+  const totalValue = document.getElementById('totalValue');
+  const totalDisplay = document.getElementById('totalDisplay');
+  const speedInput = document.getElementById('speedInput');
+  const speedUnit = document.getElementById('speedUnit');
+  const speedError = document.getElementById('speedError');
+  const calculateBtn = document.getElementById('calculateBtn');
+  const resultDisplay = document.getElementById('resultDisplay');
+  const resultValue = document.getElementById('resultValue');
+  const resultDetail = document.getElementById('resultDetail');
+  const resultMeta = document.getElementById('resultMeta');
+
+  let rowCounter = 1;
+  let sortTimeout = null;
+
+  // =============================================================
+  //  ROW MANAGEMENT
+  // =============================================================
+
+  function getUnitWeight(unit) {
+    return UNIT_WEIGHT[unit] !== undefined ? UNIT_WEIGHT[unit] : -1;
+  }
+
+  function getUnitFromRow(row) {
+    const select = row.querySelector('.file-unit');
+    return select ? select.value : 'GB';
+  }
+
+  function getValueFromRow(row) {
+    const input = row.querySelector('.file-value');
+    return parseFloat(input.value) || 0;
+  }
+
+  function createRow(value = '', unit = 'GB') {
+    const div = document.createElement('div');
+    div.className = 'file-row';
+    div.dataset.index = rowCounter++;
+    div.dataset.unit = unit;
+
+    const dragHandle = document.createElement('span');
+    dragHandle.className = 'drag-handle';
+    dragHandle.textContent = '⠿';
+
+    const index = document.createElement('span');
+    index.className = 'row-index';
+    index.textContent = rowCounter - 1;
+
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.className = 'file-value';
+    input.value = value;
+    input.min = '0';
+    input.step = '0.001';
+    input.placeholder = '0';
+
+    const select = document.createElement('select');
+    select.className = 'file-unit';
+    const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+    units.forEach(u => {
+      const opt = document.createElement('option');
+      opt.value = u;
+      opt.textContent = u;
+      if (u === unit) opt.selected = true;
+      select.appendChild(opt);
+    });
+
+    const removeBtn = document.createElement('button');
+    removeBtn.className = 'remove-btn';
+    removeBtn.setAttribute('aria-label', 'Remove row');
+    removeBtn.textContent = '×';
+
+    div.appendChild(dragHandle);
+    div.appendChild(index);
+    div.appendChild(input);
+    div.appendChild(select);
+    div.appendChild(removeBtn);
+
+    // Events
+    input.addEventListener('input', function() {
+      onRowChange();
+      scheduleSort();
+    });
+    select.addEventListener('change', function() {
+      onRowChange();
+      scheduleSort();
+    });
+    removeBtn.addEventListener('click', function() {
+      if (container.children.length <= 1) return;
+      div.style.animation = 'rowOut 0.2s ease forwards';
+      setTimeout(() => {
+        div.remove();
+        updateTotal();
+        updateRemoveButtons();
+        renumberRows();
+      }, 200);
+    });
+
+    return div;
+  }
+
+  // =============================================================
+  //  AUTO-SORT BY UNIT (PB → TB → GB → MB → KB → B)
+  // =============================================================
+
+  function scheduleSort() {
+    if (sortTimeout) clearTimeout(sortTimeout);
+    sortTimeout = setTimeout(() => {
+      sortRowsByUnit();
+      sortTimeout = null;
+    }, 300);
+  }
+
+  function sortRowsByUnit() {
+    const rows = Array.from(container.querySelectorAll('.file-row'));
+
+    if (rows.length <= 1) return;
+
+    const rowData = rows.map(row => ({
+      element: row,
+      unit: getUnitFromRow(row),
+      value: getValueFromRow(row)
+    }));
+
+    rowData.sort((a, b) => {
+      return getUnitWeight(b.unit) - getUnitWeight(a.unit);
+    });
+
+    let isSorted = true;
+    for (let i = 0; i < rows.length; i++) {
+      if (rows[i] !== rowData[i].element) {
+        isSorted = false;
+        break;
+      }
+    }
+
+    if (isSorted) return;
+
+    rowData.forEach((data, index) => {
+      const currentIndex = Array.from(container.children).indexOf(data.element);
+      if (currentIndex !== index) {
+        if (index < container.children.length) {
+          container.insertBefore(data.element, container.children[index]);
+        } else {
+          container.appendChild(data.element);
+        }
+      }
+    });
+
+    renumberRows();
+    updateRemoveButtons();
+
+    rows.forEach(row => {
+      row.dataset.unit = getUnitFromRow(row);
+    });
+
+    updateTotal();
+  }
+
+  function renumberRows() {
+    const rows = container.querySelectorAll('.file-row');
+    rows.forEach((row, index) => {
+      const idx = row.querySelector('.row-index');
+      if (idx) idx.textContent = index + 1;
+    });
+  }
+
+  function updateRemoveButtons() {
+    const rows = container.querySelectorAll('.file-row');
+    rows.forEach((row, index) => {
+      const btn = row.querySelector('.remove-btn');
+      if (rows.length <= 1) {
+        btn.classList.add('hidden');
+      } else {
+        btn.classList.remove('hidden');
+      }
+    });
+  }
+
+  // =============================================================
+  //  TOTAL CALCULATION
+  // =============================================================
+
+  function getFileEntries() {
+    const rows = container.querySelectorAll('.file-row');
+    const entries = [];
+    rows.forEach(row => {
+      const input = row.querySelector('.file-value');
+      const select = row.querySelector('.file-unit');
+      const val = parseFloat(input.value);
+      if (!isNaN(val) && val >= 0 && val > 0) {
+        entries.push({ value: val, unit: select.value });
+      }
+    });
+    return entries;
+  }
+
+  function calculateTotalBytes() {
+    const entries = getFileEntries();
+    let total = 0;
+    entries.forEach(e => {
+      total += convertToBytes(e.value, e.unit);
+    });
+    return total;
+  }
+
+  function updateTotal() {
+    const totalBytes = calculateTotalBytes();
+    if (totalBytes > 0) {
+      totalValue.textContent = formatBytes(totalBytes);
+      totalValue.className = 'value';
+      totalDisplay.classList.add('has-value');
+    } else {
+      totalValue.textContent = '—';
+      totalValue.className = 'value empty';
+      totalDisplay.classList.remove('has-value');
+    }
+    return totalBytes;
+  }
+
+  function onRowChange() {
+    updateTotal();
+    resultDisplay.classList.remove('visible');
+  }
+
+  // =============================================================
+  //  MAIN CALCULATION
+  // =============================================================
+
+  function calculate() {
+    const speedVal = parseFloat(speedInput.value);
+    const speedUnitVal = speedUnit.value;
+
+    speedError.textContent = '';
+    speedError.classList.remove('visible');
+    speedInput.classList.remove('error');
+
+    if (isNaN(speedVal) || speedVal <= 0) {
+      speedError.textContent = 'Enter a valid download speed';
+      speedError.classList.add('visible');
+      speedInput.classList.add('error');
+      return;
+    }
+
+    const totalBytes = calculateTotalBytes();
+    if (totalBytes <= 0) {
+      resultDisplay.classList.remove('visible');
+      resultValue.innerHTML = '—';
+      resultDetail.textContent = 'Please add some file size';
+      resultMeta.innerHTML = '';
+      return;
+    }
+
+    const totalBits = totalBytes * 8;
+    const speedBps = convertSpeedToBps(speedVal, speedUnitVal);
+
+    if (speedBps <= 0 || !isFinite(speedBps)) {
+      return;
+    }
+
+    const seconds = totalBits / speedBps;
+
+    resultDisplay.classList.add('visible');
+    resultValue.innerHTML = formatTime(seconds);
+    resultDetail.textContent = formatBytes(totalBytes) + ' at ' + speedVal + ' ' + speedUnitVal;
+
+    resultMeta.innerHTML = `
+      <span>Total: ${formatBytes(totalBytes)}</span>
+      <span>Speed: ${speedVal} ${speedUnitVal}</span>
+      <span>${Math.round(seconds)} seconds total</span>
+    `;
+  }
+
+  // =============================================================
+  //  PRESET CHIPS
+  // =============================================================
+
+  document.querySelectorAll('.preset-chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+      const size = parseFloat(this.dataset.size);
+      const unit = this.dataset.unit;
+      if (!isNaN(size) && size > 0) {
+        let targetRow = null;
+        const rows = container.querySelectorAll('.file-row');
+        for (const row of rows) {
+          const select = row.querySelector('.file-unit');
+          if (select.value === unit) {
+            const input = row.querySelector('.file-value');
+            if (input.value === '' || parseFloat(input.value) === 0) {
+              targetRow = row;
+              break;
+            }
+          }
+        }
+
+        if (!targetRow) {
+          const newRow = createRow('', unit);
+          container.appendChild(newRow);
+          targetRow = newRow;
+          updateRemoveButtons();
+        }
+
+        const input = targetRow.querySelector('.file-value');
+        const select = targetRow.querySelector('.file-unit');
+        input.value = size;
+        select.value = unit;
+        input.focus();
+        onRowChange();
+        scheduleSort();
+        targetRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    });
+  });
+
+  // =============================================================
+  //  EVENT BINDING
+  // =============================================================
+
+  addBtn.addEventListener('click', function() {
+    const row = createRow('', 'GB');
+    container.appendChild(row);
+    updateRemoveButtons();
+    renumberRows();
+    setTimeout(() => {
+      row.querySelector('.file-value').focus();
+      scheduleSort();
+    }, 50);
+  });
+
+  calculateBtn.addEventListener('click', calculate);
+
+  speedInput.addEventListener('input', function() {
+    resultDisplay.classList.remove('visible');
+    speedError.classList.remove('visible');
+    speedInput.classList.remove('error');
+  });
+
+  speedUnit.addEventListener('change', function() {
+    resultDisplay.classList.remove('visible');
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && (e.target.closest('.file-row') || e.target.id === 'speedInput' || e.target.closest('.speed-row'))) {
+      e.preventDefault();
+      calculate();
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.key === 'Backspace' || e.key === 'Delete') && e.target.classList.contains('file-value')) {
+      const row = e.target.closest('.file-row');
+      if (row && container.children.length > 1) {
+        const val = e.target.value;
+        if (val === '' || val === '0' || val === '-') {
+          e.preventDefault();
+          const btn = row.querySelector('.remove-btn');
+          if (btn) btn.click();
+        }
+      }
+    }
+  });
+
+  // =============================================================
+  //  INIT
+  // =============================================================
+
+  updateRemoveButtons();
+  updateTotal();
+  renumberRows();
+
+  setTimeout(sortRowsByUnit, 200);
+  setTimeout(calculate, 500);
+
+})();
+</script>
+</body>
+</html>
